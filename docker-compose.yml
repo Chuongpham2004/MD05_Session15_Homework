@@ -1,10 +1,22 @@
 services:
+  backend:
+    build: .
+    networks:
+      - monitoring
+    restart: unless-stopped
+
   prometheus:
     image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # Cho phép reload cấu hình bằng POST /-/reload
+      - --web.enable-lifecycle
     ports:
-      - "9090:9090"
+      # Chỉ mở trên máy local vì API reload không có xác thực
+      - "127.0.0.1:9090:9090"
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus:/etc/prometheus:ro
     networks:
       - monitoring
     restart: unless-stopped

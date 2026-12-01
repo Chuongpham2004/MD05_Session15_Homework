@@ -1,8 +1,13 @@
 global:
-  scrape_interval: 5s
+  scrape_interval: 15s
+  evaluation_interval: 15s
 
 scrape_configs:
-  # Prometheus tự thu thập metrics của chính nó
-  - job_name: prometheus
+  - job_name: 'backend-app'
     static_configs:
-      - targets: ["localhost:9090"]
+      - targets: ['backend:8080']
+
+  # Prometheus tự thu thập metrics của chính nó để theo dõi CPU/RAM
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
