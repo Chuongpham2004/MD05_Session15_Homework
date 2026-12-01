@@ -1,0 +1,59 @@
+# Chạy: docker compose exec prometheus promtool test rules /etc/prometheus/alert_rules_test.yml
+rule_files:
+  - alert_rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: CPU 90% lien tuc thi chi canh bao sau 5 phut
+    interval: 15s
+    input_series:
+      # Mỗi 15 giây idle tăng 1.5 giây = idle 10% = CPU 90%
+      - series: 'node_cpu_seconds_total{instance="node-exporter:9100", cpu="0", mode="idle"}'
+        values: '1000+1.5x60'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HighCPUUsage
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: HighCPUUsage
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: node-exporter:9100
+            exp_annotations:
+              summary: "High CPU usage detected"
+
+  - name: CPU 90% trong 3 phut roi giam thi khong canh bao
+    interval: 15s
+    input_series:
+      - series: 'node_cpu_seconds_total{instance="node-exporter:9100", cpu="0", mode="idle"}'
+        values: '1000+1.5x12 1033+15x40'
+    promql_expr_test:
+      # Vượt ngưỡng nhưng chưa đủ 5 phút nên chỉ ở trạng thái pending
+      - expr: ALERTS{alertname="HighCPUUsage"}
+        eval_time: 3m
+        exp_samples:
+          - labels: 'ALERTS{alertname="HighCPUUsage", alertstate="pending", instance="node-exporter:9100", severity="warning"}'
+            value: 1
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: HighCPUUsage
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: HighCPUUsage
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: HighCPUUsage
+        exp_alerts: []
+
+  - name: CPU 80% lien tuc thi khong canh bao
+    interval: 15s
+    input_series:
+      # Mỗi 15 giây idle tăng 3 giây = idle 20% = CPU 80%
+      - series: 'node_cpu_seconds_total{instance="node-exporter:9100", cpu="0", mode="idle"}'
+        values: '1000+3x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HighCPUUsage
+        exp_alerts: []

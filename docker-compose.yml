@@ -21,6 +21,12 @@ services:
       - monitoring
     restart: unless-stopped
 
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    networks:
+      - monitoring
+    restart: unless-stopped
+
   grafana:
     image: grafana/grafana:12.1.0
     ports:
