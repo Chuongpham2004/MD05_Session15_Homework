@@ -10,6 +10,8 @@ services:
 
   prometheus:
     image: prom/prometheus:v3.5.0
+    # Tên cố định để stage Deploy chạy được lệnh: docker restart prometheus
+    container_name: prometheus
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
