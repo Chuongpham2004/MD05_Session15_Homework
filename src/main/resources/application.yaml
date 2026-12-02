@@ -2,12 +2,8 @@ spring:
   application:
     name: MD05_Session15_Homework
 
-# Xuất metrics tại /metrics (đường dẫn mặc định Prometheus sử dụng)
 management:
   endpoints:
     web:
-      base-path: /
-      path-mapping:
-        prometheus: metrics
       exposure:
-        include: health,prometheus
+        include: "health,info,prometheus"
