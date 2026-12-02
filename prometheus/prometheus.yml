@@ -19,3 +19,12 @@ scrape_configs:
   - job_name: 'node-exporter'
     static_configs:
       - targets: ['node-exporter:9100']
+
+  # Tự phát hiện target từ targets.json, không cần reload hay restart
+  - job_name: 'microservices'
+    file_sd_configs:
+      - files:
+          - targets.json
+        # Đọc lại file định kỳ, phòng khi container không nhận được
+        # thông báo thay đổi file từ Windows
+        refresh_interval: 30s
